@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gold_sale_list" model="ir.ui.view">
+        <field name="name">gold.sale.list</field>
+        <field name="model">gold.sale</field>
+        <field name="arch" type="xml">
+<list><field name="name"/><field name="partner_id"/><field name="date"/><field name="fine" sum="Fine"/><field name="rate"/><field name="amount" sum="Amount"/><field name="due" sum="To Receive"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_gold_sale_form" model="ir.ui.view">
+        <field name="name">gold.sale.form</field>
+        <field name="model">gold.sale</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_agree" type="object" string="Hand Over to the Buyer" class="btn-primary" invisible="state != 'draft'"/><button name="action_done" type="object" string="Sold, Make the Invoice" class="btn-primary" invisible="state != 'agreed'"/><button name="action_pay" type="object" string="Receive Money" class="btn-primary" invisible="state != 'done' or due &lt;= 0"/><button name="action_take_back" type="object" string="Take Back" class="btn-secondary" invisible="state != 'agreed'"/><field name="state" widget="statusbar" statusbar_visible="draft,agreed,done"/></header><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="partner_id" readonly="state in ('done', 'cancel')"/><field name="branch_id" options="{'no_create': True}" readonly="state != 'draft'"/><field name="rate" readonly="state in ('done', 'cancel')"/><field name="less_percent" readonly="state in ('done', 'cancel')"/><field name="cost" readonly="state in ('done', 'cancel')"/><field name="tax_ids" widget="many2many_tags" options="{'no_create': True}" readonly="state in ('done', 'cancel')"/></group>
+        <group><field name="weight"/><field name="fine"/><field name="amount" class="fw-bold"/><field name="total" invisible="state != 'done'"/><field name="paid" invisible="state != 'done'"/><field name="due" invisible="state != 'done'"/><field name="accepted" invisible="state == 'draft'"/><field name="date" invisible="not date"/><field name="invoice_id" groups="account.group_account_invoice"/></group></group>
+    <notebook><page string="Bars and Items" name="lines"><field name="line_ids" readonly="state in ('done', 'cancel')"><list editable="bottom"><field name="bar_id" options="{'no_create': True}" domain="[('state', '=', 'ready')]"/><field name="item_id" options="{'no_create': True}" optional="show" domain="[('state', '=', 'held'), ('claim', '=', False)]"/><field name="weight"/><field name="purity"/><field name="buyer_purity"/><field name="referee_purity" optional="show"/><field name="gap" decoration-danger="gap &lt; 0"/><field name="settled_fine"/><field name="amount"/><field name="currency_id" column_invisible="1"/></list></field>
+        <p class="text-muted">The second laboratory decides when it is filled in, then the buyer's reading, then ours.</p></page><page string="Payments" name="payments"><field name="money_ids" readonly="1"><list><field name="date"/><field name="name"/><field name="way"/><field name="amount"/><field name="journal_name"/><field name="reference"/><field name="user_id"/><field name="currency_id" column_invisible="1"/></list></field></page><page string="Notes" name="notes"><field name="note"/></page></notebook></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_gold_sale_search" model="ir.ui.view">
+        <field name="name">gold.sale.search</field>
+        <field name="model">gold.sale</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="partner_id"/><filter name="open" string="Rate Not Fixed" domain="[('rate', '=', 0), ('state', '!=', 'cancel')]"/><filter name="due" string="To Receive" domain="[('due', '>', 0)]"/><group><filter name="by_buyer" string="Buyer" context="{'group_by': 'partner_id'}"/><filter name="by_state" string="State" context="{'group_by': 'state'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_gold_sale" model="ir.actions.act_window">
+        <field name="name">Bar Sales</field><field name="res_model">gold.sale</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Sell the first bar</p><p>Hand bars to a bulk buyer, compare the assays, fix the rate and make the invoice. The profit of every deal follows.</p></field>
+    </record>
+</odoo>

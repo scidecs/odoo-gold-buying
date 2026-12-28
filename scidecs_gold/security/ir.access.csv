@@ -1,0 +1,72 @@
+id,name,model_id,group_id/id,operation,domain
+access_gold_usage_settings_settings,gold.usage.settings,gold.usage.settings,base.group_system,crud,
+access_gold_branch_front,gold.branch,gold.branch,scidecs_gold.group_gold_front,r,
+access_gold_branch_manager,gold.branch,gold.branch,scidecs_gold.group_gold_manager,crud,
+rule_gold_branch_company,gold.branch company,gold.branch,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_rate_front,gold.rate,gold.rate,scidecs_gold.group_gold_front,r,
+access_gold_rate_manager,gold.rate,gold.rate,scidecs_gold.group_gold_manager,crud,
+rule_gold_rate_company,gold.rate company,gold.rate,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_band_manager,gold.band,gold.band,scidecs_gold.group_gold_manager,crud,
+rule_gold_band_company,gold.band company,gold.band,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_source_front,gold.source,gold.source,scidecs_gold.group_gold_front,r,
+access_gold_source_manager,gold.source,gold.source,scidecs_gold.group_gold_manager,crud,
+access_gold_kind_front,gold.kind,gold.kind,scidecs_gold.group_gold_front,r,
+access_gold_kind_manager,gold.kind,gold.kind,scidecs_gold.group_gold_manager,crud,
+access_gold_ltv_front,gold.ltv,gold.ltv,scidecs_gold.group_gold_front,r,
+access_gold_ltv_manager,gold.ltv,gold.ltv,scidecs_gold.group_gold_manager,crud,
+rule_gold_ltv_company,gold.ltv company,gold.ltv,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_customer_front,gold.customer,gold.customer,scidecs_gold.group_gold_front,cru,
+access_gold_customer_manager,gold.customer,gold.customer,scidecs_gold.group_gold_manager,crud,
+rule_gold_customer_company,gold.customer company,gold.customer,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_lead_front,gold.lead,gold.lead,scidecs_gold.group_gold_front,crud,
+rule_gold_lead_company,gold.lead company,gold.lead,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_deal_front,gold.deal,gold.deal,scidecs_gold.group_gold_front,cru,
+access_gold_deal_appraiser,gold.deal,gold.deal,scidecs_gold.group_gold_appraiser,crud,
+rule_gold_deal_company,gold.deal company,gold.deal,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_item_front,gold.item,gold.item,scidecs_gold.group_gold_front,r,
+access_gold_item_appraiser,gold.item,gold.item,scidecs_gold.group_gold_appraiser,crud,
+rule_gold_item_company,gold.item company,gold.item,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_photo_front,gold.photo,gold.photo,scidecs_gold.group_gold_front,r,
+access_gold_photo_appraiser,gold.photo,gold.photo,scidecs_gold.group_gold_appraiser,crud,
+rule_gold_photo_company,gold.photo company,gold.photo,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_test_front,gold.test,gold.test,scidecs_gold.group_gold_front,r,
+access_gold_test_appraiser,gold.test,gold.test,scidecs_gold.group_gold_appraiser,crud,
+rule_gold_test_company,gold.test company,gold.test,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_log_front,gold.log,gold.log,scidecs_gold.group_gold_front,r,
+rule_gold_log_company,gold.log company,gold.log,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_money_front,gold.money,gold.money,scidecs_gold.group_gold_front,r,
+rule_gold_money_company,gold.money company,gold.money,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_transfer_appraiser,gold.transfer,gold.transfer,scidecs_gold.group_gold_appraiser,r,
+access_gold_transfer_vault,gold.transfer,gold.transfer,scidecs_gold.group_gold_vault,crud,
+rule_gold_transfer_company,gold.transfer company,gold.transfer,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_lot_front,gold.lot,gold.lot,scidecs_gold.group_gold_front,r,
+access_gold_lot_vault,gold.lot,gold.lot,scidecs_gold.group_gold_vault,crud,
+rule_gold_lot_company,gold.lot company,gold.lot,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_bar_front,gold.bar,gold.bar,scidecs_gold.group_gold_front,r,
+access_gold_bar_vault,gold.bar,gold.bar,scidecs_gold.group_gold_vault,crud,
+rule_gold_bar_company,gold.bar company,gold.bar,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_count_vault,gold.count,gold.count,scidecs_gold.group_gold_vault,crud,
+rule_gold_count_company,gold.count company,gold.count,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_sale_manager,gold.sale,gold.sale,scidecs_gold.group_gold_manager,crud,
+rule_gold_sale_company,gold.sale company,gold.sale,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_sale_line_manager,gold.sale.line,gold.sale.line,scidecs_gold.group_gold_manager,crud,
+rule_gold_sale_line_company,gold.sale.line company,gold.sale.line,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_loan_front,gold.loan,gold.loan,scidecs_gold.group_gold_front,cru,
+access_gold_loan_appraiser,gold.loan,gold.loan,scidecs_gold.group_gold_appraiser,crud,
+rule_gold_loan_company,gold.loan company,gold.loan,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_incentive_rule_manager,gold.incentive.rule,gold.incentive.rule,scidecs_gold.group_gold_manager,crud,
+rule_gold_incentive_rule_company,gold.incentive.rule company,gold.incentive.rule,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_incentive_front,gold.incentive,gold.incentive,scidecs_gold.group_gold_front,r,"[('user_id', '=', user.id)]"
+access_gold_incentive_manager,gold.incentive,gold.incentive,scidecs_gold.group_gold_manager,crud,
+rule_gold_incentive_company,gold.incentive company,gold.incentive,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_target_front,gold.target,gold.target,scidecs_gold.group_gold_front,r,"[('user_id', '=', user.id)]"
+access_gold_target_manager,gold.target,gold.target,scidecs_gold.group_gold_manager,crud,
+rule_gold_target_company,gold.target company,gold.target,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_statement_front,gold.statement,gold.statement,scidecs_gold.group_gold_front,r,"[('user_id', '=', user.id), ('state', '!=', 'draft')]"
+access_gold_statement_manager,gold.statement,gold.statement,scidecs_gold.group_gold_manager,crud,
+rule_gold_statement_company,gold.statement company,gold.statement,,crud,"[('company_id', 'in', company_ids)]"
+access_gold_pay_front,gold.pay,gold.pay,scidecs_gold.group_gold_front,crud,
+access_gold_board_front,gold.board,gold.board,scidecs_gold.group_gold_front,crud,
+access_account_journal_front,account.journal,account.journal,scidecs_gold.group_gold_front,r,
+access_account_account_manager,account.account,account.account,scidecs_gold.group_gold_manager,r,
+access_account_tax_manager,account.tax,account.tax,scidecs_gold.group_gold_manager,r,
