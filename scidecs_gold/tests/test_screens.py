@@ -21,7 +21,7 @@ class TestScreens(GoldCommon):
     def test_actions_and_menus(self):
         for action in self.env["ir.actions.act_window"].search([("res_model", "=like", "gold.%")]):
             for kind in action.view_mode.split(","):
-                self.env[action.res_model].get_view(False, "list" if kind == "tree" else kind)
+                self.env[action.res_model].get_view(False, kind)
 
     def test_forms_as_people_use_them(self):
         with Form(self.env["gold.customer"].with_user(self.desk)) as form:
