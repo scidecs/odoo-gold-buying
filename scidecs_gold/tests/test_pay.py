@@ -22,6 +22,11 @@ class TestIncentive(GoldCommon):
         self.assertAlmostEqual(sum(self._mine().mapped("amount")), 17 * 20 + 500, 2)
         self.assertAlmostEqual(sum(self._mine(self.boss).mapped("amount")), 1615, 2)
 
+    def test_deal_bonus_is_split_exactly(self):
+        self._rule(when="buy", basis="deal", value=500)
+        self._deal([(1, 90), (1, 90), (1, 90)])
+        self.assertEqual(sorted(round(a, 2) for a in self._mine().mapped("amount")), [166.66, 166.67, 166.67])
+
     def test_when_sold(self):
         self._rule(basis="profit", value=10)
         self._rule(basis="gram", value=20, min_recovery=99.5)

@@ -67,8 +67,9 @@ class GoldIncentive(models.Model):
                 user = {"appraiser": deal.appraiser_id, "second": deal.second_id, "handler": deal.lead_id.user_id, "person": rule.user_id}[rule.who]
                 if not user:
                     continue
-                kept = len(deal.item_ids.filtered(lambda i: i.state != "returned")) or 1
-                amount = {"gram": item.fine * rule.value, "deal": rule.value / kept, "amount": item.price * rule.value / 100,
+                kept, cash = deal._kept().sorted("id"), item.currency_id.round
+                place = kept.ids.index(item.id) if item in kept else 0
+                amount = {"gram": item.fine * rule.value, "deal": cash(rule.value * (place + 1) / len(kept or item)) - cash(rule.value * place / len(kept or item)), "amount": item.price * rule.value / 100,
                           "profit": max(item.profit, 0.0) * rule.value / 100}[rule.basis]
                 low = when == "sale" and rule.min_recovery and item.recovery < rule.min_recovery - 1e-6
                 rows.append({"item_id": item.id, "rule_id": rule.id, "user_id": user.id, "company_id": item.company_id.id,

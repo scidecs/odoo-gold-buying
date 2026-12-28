@@ -107,7 +107,7 @@
 
     <template id="label_document">
         <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout"><div class="page">
-            <div class="border rounded p-2" style="width: 62mm; page-break-inside: avoid;"><b t-field="o.name"/> <span t-field="o.kind_id"/><br/><img alt="Barcode" t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=500&amp;height=90' % o.name" style="width: 54mm; height: 12mm;"/><br/><span t-out="'%.3f' % o.gross"/> g gross, <span t-out="'%.2f' % o.purity"/>%</div>
+            <div class="border rounded p-2" style="width: 62mm; page-break-inside: avoid;"><b t-field="o.name"/> <span t-field="o.kind_id"/><br/><img alt="Barcode" t-att-src="o._barcode()" style="width: 54mm; height: 12mm;"/><br/><span t-out="'%.3f' % o.gross"/> g gross, <span t-out="'%.2f' % o.purity"/>%</div>
         </div></t></t></t>
     </template>
 </odoo>

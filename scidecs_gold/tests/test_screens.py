@@ -48,6 +48,13 @@ class TestScreens(GoldCommon):
         with Form(self.env["gold.branch"].with_user(self.boss)) as form:
             form.name = "New Branch"
 
+    def test_barcode_is_a_picture(self):
+        item = self._deal().item_ids
+        self.assertTrue(str(item._barcode()).startswith("data:image/"))
+        html = self.env["ir.actions.report"]._render_qweb_html("scidecs_gold.label_document", item.ids)[0].decode()
+        self.assertIn("data:image/", html)
+        self.assertNotIn("/report/barcode/", html)
+
     def test_papers(self):
         deal = self._deal([(10, 90), (3, 75)], signature=PIC)
         deal.write({"claim_ref": "CR 1", "lender": "L", "pledge_ref": "P"})

@@ -2,7 +2,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-from . import compat
+from . import code128, compat
 from .gold_branch import METALS
 
 PURE = [("24", "24K", 99.9), ("22", "22K", 91.6), ("20", "20K", 83.3), ("18", "18K", 75.0), ("14", "14K", 58.5)]
@@ -207,6 +207,10 @@ class GoldItem(models.Model):
                                            state=dict(self._fields["state"]._description_selection(self.env))[rec.state]))
             if rec.hold_until and rec.hold_until > day:
                 raise UserError(self.env._("%(item)s must be kept until %(day)s.", item=rec.name, day=rec.hold_until))
+
+    def _barcode(self):
+        """Drawn here, because Odoo's own barcode needs a drawing package that some servers lack."""
+        return code128.picture(self.name)
 
     def _go(self, state, note, **vals):
         """Change the state and write the step into the item's path."""
