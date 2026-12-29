@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gold_incentive_rule_list" model="ir.ui.view">
+        <field name="name">gold.incentive.rule.list</field>
+        <field name="model">gold.incentive.rule</field>
+        <field name="arch" type="xml">
+<tree editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="who"/><field name="user_id" readonly="who != 'person'" required="who == 'person'"/><field name="branch_id" optional="show"/><field name="basis"/><field name="value"/><field name="when"/><field name="min_recovery"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="action_gold_incentive_rule" model="ir.actions.act_window">
+        <field name="name">Incentive Rules</field><field name="res_model">gold.incentive.rule</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add the first rule</p><p>For example an amount per fine gram, paid only when the bar gave at least 99% of the gold you paid for.</p></field>
+    </record>
+    <record id="view_gold_target_list" model="ir.ui.view">
+        <field name="name">gold.target.list</field>
+        <field name="model">gold.target</field>
+        <field name="arch" type="xml">
+<tree editable="bottom"><field name="user_id"/><field name="grams"/><field name="bonus"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="action_gold_target" model="ir.actions.act_window">
+        <field name="name">Monthly Targets</field><field name="res_model">gold.target</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add a target</p><p>A bonus for a month in which a person bought this many fine grams. The highest target reached counts.</p></field>
+    </record>
+    <record id="view_gold_incentive_list" model="ir.ui.view">
+        <field name="name">gold.incentive.list</field>
+        <field name="model">gold.incentive</field>
+        <field name="arch" type="xml">
+<tree create="0"><field name="date"/><field name="user_id"/><field name="item_id"/><field name="deal_id"/><field name="rule_id" groups="scidecs_gold.group_gold_manager"/><field name="recovery"/><field name="amount" sum="Total"/><field name="note"/><field name="statement_id" optional="show"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_gold_incentive_pivot" model="ir.ui.view">
+        <field name="name">gold.incentive.pivot</field>
+        <field name="model">gold.incentive</field>
+        <field name="arch" type="xml">
+<pivot><field name="user_id" type="row"/><field name="date" interval="month" type="col"/><field name="amount" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_gold_incentive_search" model="ir.ui.view">
+        <field name="name">gold.incentive.search</field>
+        <field name="model">gold.incentive</field>
+        <field name="arch" type="xml">
+<search><field name="user_id"/><field name="item_id"/><field name="deal_id"/><filter name="open" string="Not on a Statement" domain="[('statement_id', '=', False)]"/><group><filter name="by_user" string="Person" context="{'group_by': 'user_id'}"/><filter name="by_month" string="Month" context="{'group_by': 'date:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_gold_incentive" model="ir.actions.act_window">
+        <field name="name">Incentives</field><field name="res_model">gold.incentive</field><field name="view_mode">tree,pivot</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nothing earned yet</p><p>Lines come by themselves when gold is bought or sold.</p></field>
+    </record>
+    <record id="view_gold_statement_list" model="ir.ui.view">
+        <field name="name">gold.statement.list</field>
+        <field name="model">gold.statement</field>
+        <field name="arch" type="xml">
+<tree><field name="user_id"/><field name="month"/><field name="grams"/><field name="recovery"/><field name="total" sum="Total"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_gold_statement_form" model="ir.ui.view">
+        <field name="name">gold.statement.form</field>
+        <field name="model">gold.statement</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_fill" type="object" string="Calculate" class="btn-primary" invisible="state != 'draft'" groups="scidecs_gold.group_gold_manager"/><button name="action_confirm" type="object" string="Confirm" class="btn-secondary" invisible="state != 'draft'" groups="scidecs_gold.group_gold_manager"/><button name="action_paid" type="object" string="Paid" class="btn-primary" invisible="state != 'ready'" groups="scidecs_gold.group_gold_manager"/><button name="action_reopen" type="object" string="Open Again" class="btn-secondary" invisible="state != 'ready'" groups="scidecs_gold.group_gold_manager"/><field name="state" widget="statusbar" statusbar_visible="draft,ready,paid"/></header><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="user_id" readonly="state != 'draft'"/><field name="month" readonly="state != 'draft'"/><field name="grams"/><field name="recovery"/></group><group><field name="bonus"/><field name="correction" readonly="state != 'draft'"/><field name="correction_note" invisible="not correction" readonly="state != 'draft'"/><field name="total" class="fw-bold"/></group></group>
+    <field name="line_ids" readonly="1"><tree><field name="date"/><field name="item_id"/><field name="recovery"/><field name="amount"/><field name="note"/><field name="currency_id" column_invisible="1"/></tree></field><p class="text-muted">Hand the total to your payroll. The app doesn't book it.</p></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="action_gold_statement" model="ir.actions.act_window">
+        <field name="name">Statements</field><field name="res_model">gold.statement</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Make a statement</p><p>Choose a person and a month, then calculate.</p></field>
+    </record>
+</odoo>

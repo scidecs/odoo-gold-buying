@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gold_transfer_list" model="ir.ui.view">
+        <field name="name">gold.transfer.list</field>
+        <field name="model">gold.transfer</field>
+        <field name="arch" type="xml">
+<tree><field name="name"/><field name="branch_id"/><field name="to_id"/><field name="seal"/><field name="weight_out"/><field name="weight_in"/><field name="sent_at"/><field name="state" widget="badge"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_gold_transfer_form" model="ir.ui.view">
+        <field name="name">gold.transfer.form</field>
+        <field name="model">gold.transfer</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_send" type="object" string="Seal and Send" class="btn-primary" invisible="state != 'draft'"/><button name="action_receive" type="object" string="Received" class="btn-primary" invisible="state != 'sent'"/><field name="state" widget="statusbar" statusbar_visible="draft,sent,done"/></header><sheet><field name="company_id" invisible="1"/><div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="branch_id" options="{'no_create': True}" readonly="state != 'draft'"/><field name="to_id" options="{'no_create': True}" readonly="state != 'draft'"/><field name="carrier"/></group><group><field name="seal" readonly="state != 'draft'"/><field name="packed_id" options="{'no_create': True}"/><field name="witness_id" options="{'no_create': True}"/></group>
+    <group string="Weight (grams)"><field name="weight"/><field name="weight_out" readonly="state != 'draft'"/><field name="weight_in" invisible="state == 'draft'"/></group><group string="Arrival" invisible="state == 'draft'"><field name="seal_ok"/><field name="gap_note"/><field name="received_at"/><field name="received_id"/></group></group>
+    <field name="item_ids" readonly="state != 'draft'" domain="[('state', '=', 'held'), ('claim', '=', False), ('branch_id', '=', branch_id)]"><tree><field name="name"/><field name="kind_id"/><field name="pieces" optional="hide"/><field name="gross" sum="Gross"/><field name="stone" optional="show"/><field name="net" sum="Net"/><field name="purity"/><field name="fine" sum="Fine"/></tree></field></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="action_gold_transfer" model="ir.actions.act_window">
+        <field name="name">Sealed Packets</field><field name="res_model">gold.transfer</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Send gold to the head office</p><p>Two people pack, the packet is weighed and sealed, and weighed again when it arrives.</p></field>
+    </record>
+    <record id="view_gold_lot_list" model="ir.ui.view">
+        <field name="name">gold.lot.list</field>
+        <field name="model">gold.lot</field>
+        <field name="arch" type="xml">
+<tree><field name="name"/><field name="date"/><field name="branch_id" optional="hide"/><field name="count"/><field name="net_in" sum="Net"/><field name="purity_in"/><field name="weight_out" sum="Bars"/><field name="loss_percent"/><field name="purity_out"/><field name="purity_gap" decoration-danger="purity_gap &lt; -0.5" decoration-success="purity_gap &gt; 0"/><field name="recovery"/><field name="profit" groups="scidecs_gold.group_gold_manager" optional="show"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_gold_lot_form" model="ir.ui.view">
+        <field name="name">gold.lot.form</field>
+        <field name="model">gold.lot</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_fill" type="object" string="Add All That Is Ready" class="btn-secondary" invisible="state != 'draft'"/><button name="action_melt" type="object" string="Start Melting" class="btn-primary" invisible="state != 'draft'"/><button name="action_melted" type="object" string="Bars Weighed" class="btn-primary" invisible="state != 'melting'"/><button name="action_done" type="object" string="Assay Is Final" class="btn-primary" invisible="state != 'melted'"/><button name="action_undo" type="object" string="Take Back" class="btn-secondary" invisible="state != 'melting' or bar_ids"/><field name="state" widget="statusbar" statusbar_visible="draft,melting,melted,done"/></header><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="branch_id" options="{'no_create': True}" readonly="state != 'draft'"/><field name="metal" readonly="state != 'draft'"/><field name="date"/><field name="melter_id" options="{'no_create': True}"/><field name="witness_id" options="{'no_create': True}"/><field name="refiner"/></group>
+        <group><field name="weight_in" readonly="state != 'draft'"/><field name="cost"/><field name="dust" readonly="state != 'draft'"/><field name="loss_note" invisible="state == 'draft'"/></group>
+        <group string="Expected"><field name="net_in"/><field name="purity_in"/><field name="fine_in"/><field name="paid_in" groups="scidecs_gold.group_gold_manager"/></group>
+        <group string="Found" invisible="state == 'draft'"><field name="weight_out"/><field name="loss_percent"/><field name="purity_out"/><field name="purity_gap"/><field name="fine_out"/><field name="recovery" class="fw-bold"/></group></group>
+    <notebook><page string="Items" name="items"><field name="item_ids" widget="many2many" readonly="state != 'draft'" domain="[('state', '=', 'held'), ('claim', '=', False), ('lot_id', '=', False), ('branch_id', '=', branch_id), ('metal', '=', metal)]"><tree><field name="name"/><field name="kind_id"/><field name="pieces" optional="hide"/><field name="gross" sum="Gross"/><field name="stone" optional="show"/><field name="net" sum="Net"/><field name="purity"/><field name="fine" sum="Fine"/><field name="deal_id" optional="show"/><field name="appraiser_id" optional="show"/><field name="hold_until" optional="show"/><field name="doubt" optional="hide"/></tree></field>
+        <field name="in_bar_ids" widget="many2many" readonly="state != 'draft'" invisible="state != 'draft' and not in_bar_ids" domain="[('state', '=', 'ready'), ('branch_id', '=', branch_id)]"><tree string="Bars Melted Again"><field name="name"/><field name="weight"/><field name="purity"/><field name="fine"/></tree></field></page>
+        <page string="Bars" name="bars" invisible="state == 'draft'"><field name="bar_ids" readonly="state != 'melting'"><tree editable="bottom"><field name="name" readonly="1"/><field name="weight"/><field name="purity"/><field name="fine"/><field name="state"/><button name="action_open" type="object" string="Assay" class="btn-link" invisible="not weight"/></tree></field>
+            <p class="text-muted">Weigh each bar, confirm, then open it to enter the assay and its certificate.</p></page>
+        <page string="Photos" name="photos"><field name="photo_ids" mode="kanban"><kanban><templates><t t-name="kanban-box"><div class="oe_kanban_global_click"><field name="image" widget="image" options="{'size': [160, 160]}"/><field name="name"/></div></t></templates></kanban><form><group><field name="name"/><field name="image" widget="image"/></group></form></field></page>
+        <page string="Notes" name="notes"><field name="note"/></page></notebook></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="view_gold_lot_search" model="ir.ui.view">
+        <field name="name">gold.lot.search</field>
+        <field name="model">gold.lot</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="item_ids"/><filter name="open" string="Not Finished" domain="[('state', '!=', 'done')]"/><filter name="on" string="Date" date="date"/><group><filter name="by_branch" string="Branch" context="{'group_by': 'branch_id'}"/><filter name="by_state" string="State" context="{'group_by': 'state'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_gold_lot" model="ir.actions.act_window">
+        <field name="name">Melting Lots</field><field name="res_model">gold.lot</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Melt the first lot</p><p>Choose items whose keeping days are over. The lot shows the purity you should get, and later the purity you got.</p></field>
+    </record>
+    <record id="view_gold_bar_list" model="ir.ui.view">
+        <field name="name">gold.bar.list</field>
+        <field name="model">gold.bar</field>
+        <field name="arch" type="xml">
+<tree create="0"><field name="name"/><field name="lot_id"/><field name="weight" sum="Weight"/><field name="expected"/><field name="purity"/><field name="fine" sum="Fine"/><field name="state" widget="badge"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_gold_bar_form" model="ir.ui.view">
+        <field name="name">gold.bar.form</field>
+        <field name="model">gold.bar</field>
+        <field name="arch" type="xml">
+<form create="0"><header><field name="state" widget="statusbar" statusbar_visible="new,ready,sale,sold"/></header><sheet><field name="company_id" invisible="1"/><field name="image" class="oe_avatar" widget="image" options="{'size': [160, 160]}"/><div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="lot_id" readonly="1"/><field name="weight" readonly="state != 'new'"/><field name="branch_id"/></group><group><field name="expected"/><field name="purity"/><field name="fine"/></group></group>
+    <notebook><page string="Assays" name="tests"><field name="test_ids"><tree editable="bottom"><field name="method"/><field name="by" /><field name="purity"/><field name="final"/><field name="machine"/><field name="user_id" options="{'no_create': True}"/><field name="date"/><field name="certificate" filename="certificate_name"/><field name="certificate_name" column_invisible="1"/><field name="company_id" column_invisible="1"/></tree></field></page><page string="Path" name="path"><field name="log_ids"><tree><field name="date"/><field name="note"/><field name="weight"/><field name="user_id"/></tree></field></page></notebook></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="view_gold_bar_search" model="ir.ui.view">
+        <field name="name">gold.bar.search</field>
+        <field name="model">gold.bar</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="lot_id"/><filter name="safe" string="In the Safe" domain="[('state', 'in', ('new', 'ready'))]"/></search>
+        </field>
+    </record>
+    <record id="action_gold_bar" model="ir.actions.act_window">
+        <field name="name">Bars</field><field name="res_model">gold.bar</field><field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_safe': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No bars yet</p><p>Bars are entered on a melting lot.</p></field>
+    </record>
+    <record id="view_gold_count_list" model="ir.ui.view">
+        <field name="name">gold.count.list</field>
+        <field name="model">gold.count</field>
+        <field name="arch" type="xml">
+<tree><field name="date"/><field name="branch_id"/><field name="pieces"/><field name="weight"/><field name="book_weight"/><field name="gap"/><field name="note"/><field name="done"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_gold_count_form" model="ir.ui.view">
+        <field name="name">gold.count.form</field>
+        <field name="model">gold.count</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_done" type="object" string="Compare With the Books" class="btn-primary" invisible="done"/></header><sheet><field name="company_id" invisible="1"/><group><group><field name="date"/><field name="branch_id" options="{'no_create': True}" readonly="done"/><field name="user_id" readonly="done"/><field name="witness_id" options="{'no_create': True}" readonly="done"/></group>
+    <group><field name="pieces" readonly="done"/><field name="weight" readonly="done"/><field name="note" readonly="done"/><field name="done" invisible="1"/><field name="book_pieces" invisible="not done"/><field name="book_weight" invisible="not done"/><field name="gap" invisible="not done"/></group></group><p class="text-muted">Count every item and bar in the safe, bought and pledged. The figure in the books is shown only after you compare.</p></sheet></form>
+        </field>
+    </record>
+    <record id="action_gold_count" model="ir.actions.act_window">
+        <field name="name">Safe Counts</field><field name="res_model">gold.count</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Count the safe</p><p>Two people count and weigh. The app then compares it with the books.</p></field>
+    </record>
+</odoo>

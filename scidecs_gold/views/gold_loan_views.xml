@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gold_loan_list" model="ir.ui.view">
+        <field name="name">gold.loan.list</field>
+        <field name="model">gold.loan</field>
+        <field name="arch" type="xml">
+<tree><field name="name"/><field name="customer_id"/><field name="date"/><field name="due_date"/><field name="principal" sum="Loan Left"/><field name="owed" optional="show"/><field name="ltv_now" optional="show"/><field name="risk" widget="badge" decoration-success="risk == 'ok'" decoration-warning="risk in ('due', 'high')" decoration-danger="risk == 'late'"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></tree>
+        </field>
+    </record>
+    <record id="view_gold_loan_form" model="ir.ui.view">
+        <field name="name">gold.loan.form</field>
+        <field name="model">gold.loan</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_lend" type="object" string="Give the Loan" class="btn-primary" invisible="state != 'draft'" groups="scidecs_gold.group_gold_appraiser"/><button name="action_receive" type="object" string="Receive Money" class="btn-primary" invisible="state not in ('open', 'notice')"/><button name="action_release" type="object" string="Give the Gold Back" class="btn-primary" invisible="state != 'closed'"/><button name="action_auction" type="object" string="Auction Done" class="btn-primary" invisible="state != 'notice'" groups="scidecs_gold.group_gold_manager"/><button name="action_surplus" type="object" string="Give Back the Surplus" class="btn-primary" invisible="not surplus"/>
+    <button name="action_value" type="object" string="Value the Gold" class="btn-secondary" invisible="state != 'draft' or not item_ids" groups="scidecs_gold.group_gold_appraiser"/><button name="action_renew" type="object" string="Renew" class="btn-secondary" invisible="state != 'open'" groups="scidecs_gold.group_gold_appraiser"/><button name="action_topup" type="object" string="Add to the Loan" class="btn-secondary" invisible="state != 'open'" groups="scidecs_gold.group_gold_appraiser"/><button name="action_notice" type="object" string="Auction Notice" class="btn-secondary" invisible="state != 'open' or risk != 'late'" groups="scidecs_gold.group_gold_manager" confirm="The customer gets a last chance to pay. Send the notice yourself; the app only keeps the date. Go on?"/><button name="action_auction_failed" type="object" string="Auction Failed" class="btn-secondary" invisible="state != 'notice'" groups="scidecs_gold.group_gold_manager"/><button name="action_refuse" type="object" string="Not Given" class="btn-secondary" invisible="state != 'draft'" groups="scidecs_gold.group_gold_appraiser"/><field name="state" widget="statusbar" statusbar_visible="draft,open,closed,released"/></header><sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/>
+    <div class="alert alert-warning" role="alert" invisible="kyc_state == 'done' or state != 'draft'">The ID check of this customer is not finished.</div>
+    <div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="customer_id" options="{'no_create': True}" readonly="state != 'draft'"/><field name="kyc_state" widget="badge" invisible="state != 'draft'"/><field name="branch_id" options="{'no_create': True}" readonly="state != 'draft'"/><field name="appraiser_id" options="{'no_create': True}"/><field name="purpose"/></group>
+        <group string="Terms"><field name="amount" readonly="state != 'draft'"/><field name="interest_rate" readonly="state != 'draft'"/><field name="scheme" readonly="state != 'draft'"/><field name="months" readonly="state != 'draft'"/></group>
+        <group string="Limit"><field name="net"/><field name="value"/><field name="limit_percent"/><field name="limit_amount" invisible="state != 'draft'"/><field name="value_now" invisible="state == 'draft'"/><field name="ltv_now" invisible="state not in ('open', 'notice')"/></group>
+        <group string="To Pay" invisible="state in ('draft', 'refused')"><field name="date"/><field name="due_date"/><field name="principal"/><field name="interest_now"/><field name="owed" class="fw-bold"/><field name="risk" widget="badge" decoration-success="risk == 'ok'" decoration-warning="risk in ('due', 'high')" decoration-danger="risk == 'late'"/><field name="renewals" invisible="not renewals"/></group></group>
+    <notebook><page string="Items" name="items"><field name="item_ids" readonly="state != 'draft'" context="{'default_loan_id': id}"><tree><field name="name"/><field name="kind_id"/><field name="pieces" optional="hide"/><field name="gross" sum="Gross"/><field name="stone" optional="show"/><field name="net" sum="Net"/><field name="purity"/><field name="fine" sum="Fine"/><field name="metal_value" string="Value"/><field name="state"/><field name="currency_id" column_invisible="1"/></tree></field></page>
+        <page string="Declaration" name="ownership"><group><group><field name="declared"/><field name="proof_file" filename="proof_name"/><field name="proof_name" invisible="1"/></group><group><field name="signature" widget="signature"/></group></group></page>
+        <page string="Payments" name="payments"><field name="money_ids" readonly="1"><tree><field name="date"/><field name="name"/><field name="way"/><field name="amount"/><field name="interest"/><field name="journal_name"/><field name="reference"/><field name="currency_id" column_invisible="1"/></tree></field></page>
+        <page string="Give Back" name="giveback" invisible="state not in ('closed', 'released')"><group><group><field name="closed_date"/><field name="return_by"/><field name="return_ok"/><field name="released_date" invisible="not released_date"/></group><group><field name="collector"/><field name="collector_proof" filename="collector_proof_name" invisible="not collector"/><field name="collector_proof_name" invisible="1"/><field name="receipt_lost"/></group></group></page>
+        <page string="Auction" name="auction" invisible="state not in ('notice', 'auctioned')"><group><group><field name="notice_date"/><field name="auction_from"/><field name="auction_tries"/><field name="reserve"/></group><group><field name="auction_buyer_id" readonly="state != 'notice'"/><field name="auction_amount" readonly="state != 'notice'"/><field name="auction_cost" readonly="state != 'notice'"/><field name="surplus"/></group></group></page>
+        <page string="Notes" name="notes"><field name="note"/></page></notebook></sheet><div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div></form>
+        </field>
+    </record>
+    <record id="view_gold_loan_search" model="ir.ui.view">
+        <field name="name">gold.loan.search</field>
+        <field name="model">gold.loan</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="customer_id"/><filter name="running" string="Running" domain="[('state', 'in', ('open', 'notice'))]"/><filter name="late" string="Late" domain="[('state', 'in', ('open', 'notice')), ('due_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/><filter name="collect" string="To Collect" domain="[('state', '=', 'closed')]"/><group><filter name="by_branch" string="Branch" context="{'group_by': 'branch_id'}"/><filter name="by_state" string="State" context="{'group_by': 'state'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_gold_loan" model="ir.actions.act_window">
+        <field name="name">Gold Loans</field><field name="res_model">gold.loan</field><field name="view_mode">tree,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Give the first loan</p><p>Add the items, weigh and test them. The app values the gold without stones and shows the most you can lend.</p></field>
+    </record>
+</odoo>
