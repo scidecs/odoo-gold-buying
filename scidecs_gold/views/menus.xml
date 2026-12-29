@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_scidecs_gold_root" name="Gold Buying" web_icon="scidecs_gold,static/description/icon.png" sequence="90" groups="group_gold_front"/>
+    <menuitem id="menu_gold_today" name="Today" parent="menu_scidecs_gold_root" action="action_gold_board" sequence="1"/>
+    <menuitem id="menu_gold_counter" name="Counter" parent="menu_scidecs_gold_root" sequence="2"/>
+    <menuitem id="menu_gold_lead" name="Enquiries" parent="menu_gold_counter" action="action_gold_lead" sequence="1"/>
+    <menuitem id="menu_gold_customer" name="Customers" parent="menu_gold_counter" action="action_gold_customer" sequence="2"/>
+    <menuitem id="menu_gold_deal" name="Deals" parent="menu_gold_counter" action="action_gold_deal" sequence="3"/>
+    <menuitem id="menu_gold_safe" name="Safe" parent="menu_scidecs_gold_root" sequence="3"/>
+    <menuitem id="menu_gold_item" name="Items" parent="menu_gold_safe" action="action_gold_item" sequence="1"/>
+    <menuitem id="menu_gold_transfer" name="Sealed Packets" parent="menu_gold_safe" action="action_gold_transfer" sequence="2" groups="group_gold_vault"/>
+    <menuitem id="menu_gold_count" name="Safe Counts" parent="menu_gold_safe" action="action_gold_count" sequence="3" groups="group_gold_vault"/>
+    <menuitem id="menu_gold_melting" name="Melting" parent="menu_scidecs_gold_root" sequence="4" groups="group_gold_vault"/>
+    <menuitem id="menu_gold_lot" name="Melting Lots" parent="menu_gold_melting" action="action_gold_lot" sequence="1"/>
+    <menuitem id="menu_gold_bar" name="Bars" parent="menu_gold_melting" action="action_gold_bar" sequence="2"/>
+    <menuitem id="menu_gold_sale" name="Bar Sales" parent="menu_gold_melting" action="action_gold_sale" sequence="3" groups="group_gold_manager"/>
+    <menuitem id="menu_gold_loan" name="Loans" parent="menu_scidecs_gold_root" action="action_gold_loan" sequence="5"/>
+    <menuitem id="menu_gold_results" name="Results" parent="menu_scidecs_gold_root" sequence="6"/>
+    <menuitem id="menu_gold_profit" name="Profit by Deal" parent="menu_gold_results" action="action_gold_profit" sequence="1" groups="group_gold_manager"/>
+    <menuitem id="menu_gold_feedback" name="Purity Feedback" parent="menu_gold_results" action="action_gold_feedback" sequence="2"/>
+    <menuitem id="menu_gold_incentive" name="Incentives" parent="menu_gold_results" action="action_gold_incentive" sequence="3"/>
+    <menuitem id="menu_gold_statement" name="Statements" parent="menu_gold_results" action="action_gold_statement" sequence="4"/>
+    <menuitem id="menu_gold_setup" name="Settings" parent="menu_scidecs_gold_root" sequence="9" groups="group_gold_manager"/>
+    <menuitem id="menu_gold_rate" name="Rates" parent="menu_gold_setup" action="action_gold_rate" sequence="1"/>
+    <menuitem id="menu_gold_band" name="Buying Margins" parent="menu_gold_setup" action="action_gold_band" sequence="2"/>
+    <menuitem id="menu_gold_ltv" name="Loan Limits" parent="menu_gold_setup" action="action_gold_ltv" sequence="3"/>
+    <menuitem id="menu_gold_rule" name="Incentive Rules" parent="menu_gold_setup" action="action_gold_incentive_rule" sequence="4"/>
+    <menuitem id="menu_gold_target" name="Monthly Targets" parent="menu_gold_setup" action="action_gold_target" sequence="5"/>
+    <menuitem id="menu_gold_branch" name="Branches" parent="menu_gold_setup" action="action_gold_branch" sequence="6"/>
+    <menuitem id="menu_gold_kind" name="Kinds of Items" parent="menu_gold_setup" action="action_gold_kind" sequence="7"/>
+    <menuitem id="menu_gold_source" name="Enquiry Sources" parent="menu_gold_setup" action="action_gold_source" sequence="8"/>
+</odoo>

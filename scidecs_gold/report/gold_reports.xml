@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_purchase" model="ir.actions.report">
+        <field name="name">Purchase Note</field><field name="model">gold.deal</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_gold.purchase_document</field>
+        <field name="binding_model_id" ref="model_gold_deal"/>
+    </record>
+    <record id="report_release" model="ir.actions.report">
+        <field name="name">Release Terms</field><field name="model">gold.deal</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_gold.release_document</field>
+        <field name="binding_model_id" ref="model_gold_deal"/>
+    </record>
+    <record id="report_claim" model="ir.actions.report">
+        <field name="name">Claim File</field><field name="model">gold.deal</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_gold.claim_document</field>
+        <field name="binding_model_id" ref="model_gold_deal"/>
+    </record>
+    <record id="report_loan" model="ir.actions.report">
+        <field name="name">Loan Certificate</field><field name="model">gold.loan</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_gold.loan_document</field>
+        <field name="binding_model_id" ref="model_gold_loan"/>
+    </record>
+    <record id="report_lot" model="ir.actions.report">
+        <field name="name">Melting Sheet</field><field name="model">gold.lot</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_gold.lot_document</field>
+        <field name="binding_model_id" ref="model_gold_lot"/>
+    </record>
+    <record id="report_packet" model="ir.actions.report">
+        <field name="name">Packet Slip</field><field name="model">gold.transfer</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_gold.packet_document</field>
+        <field name="binding_model_id" ref="model_gold_transfer"/>
+    </record>
+    <record id="report_label" model="ir.actions.report">
+        <field name="name">Item Label</field><field name="model">gold.item</field><field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_gold.label_document</field>
+        <field name="binding_model_id" ref="model_gold_item"/>
+    </record>
+
+    <template id="purchase_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+            <h2><t t-if="o.state == 'bought'">Purchase Note</t><t t-else="">Offer</t> <span t-field="o.name"/></h2>
+            <div class="row mb-3"><div class="col-6"><b t-field="o.customer_id.name"/><br/><t t-if="o.customer_id.phone"><span t-field="o.customer_id.phone"/><br/></t><t t-if="o.customer_id.address"><span t-field="o.customer_id.address"/><br/></t><span t-field="o.customer_id.id_kind"/> ending <span t-field="o.customer_id.id_masked"/></div><div class="col-6 text-end"><span t-field="o.branch_id.name"/><br/><t t-if="o.date_bought">Date: <span t-field="o.date_bought"/><br/></t>Checked by <span t-field="o.appraiser_id.name"/><t t-foreach="sorted(set((i.metal, i.rate) for i in o.item_ids if i.rate))" t-as="r"><br/>Rate used, pure <span t-out="r[0]"/>: <span t-out="r[1]" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/> per gram</t></div></div>
+            <table class="table table-sm"><thead><tr><th>Photo</th><th>Item</th><th class="text-end">Gross g</th><th class="text-end">Stones and Other g</th><th class="text-end">Net g</th><th class="text-end">Purity %</th><th class="text-end">Fine g</th><th class="text-end">Price</th></tr></thead>
+                <tbody><tr t-foreach="o.item_ids.filtered(lambda i: i.state != 'returned')" t-as="i"><td><img t-if="i.image" alt="Item" t-att-src="image_data_uri(i.image)" style="max-height: 60px; max-width: 80px;"/></td><td><span t-field="i.name"/><br/><span t-field="i.kind_id"/><t t-if="i.pieces > 1">, <span t-field="i.pieces"/> pieces</t><t t-if="i.description"><br/><small t-field="i.description"/></t><t t-if="i.damage"><br/><small>Damage: <span t-field="i.damage"/></small></t><t t-if="i.huid"><br/><small>HUID <span t-field="i.huid"/></small></t></td>
+                    <td class="text-end" t-out="'%.3f' % i.gross"/><td class="text-end" t-out="'%.3f' % (i.stone + i.other_less)"/><td class="text-end" t-out="'%.3f' % i.net"/><td class="text-end" t-out="'%.2f' % i.purity"/><td class="text-end" t-out="'%.3f' % i.fine"/><td class="text-end"><span t-field="i.price"/></td></tr></tbody></table>
+            <table class="table table-sm ms-auto" style="width: 45%;"><tr t-if="o.fee_amount"><td>Fee, already taken off</td><td class="text-end"><span t-field="o.fee_amount"/></td></tr><tr><td><b>Price</b></td><td class="text-end"><b t-field="o.total"/></td></tr><tr t-foreach="o.money_ids.sorted('id')" t-as="m"><td><small><span t-field="m.date"/>, <span t-field="m.journal_name"/><t t-if="m.reference">, <span t-field="m.reference"/></t></small></td><td class="text-end"><t t-if="m.way == 'in'">- </t><span t-field="m.amount"/></td></tr><tr t-if="o.state == 'bought' and o.due"><td>Still to pay</td><td class="text-end"><span t-field="o.due"/></td></tr></table>
+            <h5>Declaration of the Seller</h5>
+            <p>I am 18 or older. The items listed here belong to <t t-if="o.owner == 'family'"><span t-field="o.owner_name"/>, who agrees to this sale</t><t t-else="">me</t>. They are not stolen, not pledged and not claimed by anyone else. They were weighed and tested in front of me, and I agree to the weights, the purity, the deductions and the price. I know that the items may be melted after the purchase.</p>
+            <div class="row mt-5"><div class="col-6"><img t-if="o.signature" alt="Signature" t-att-src="image_data_uri(o.signature)" style="max-height: 60px;"/><div class="border-top pt-1">Customer</div></div><div class="col-6"><div style="height: 60px;" t-if="o.signature"/><div class="border-top pt-1">For <span t-field="o.company_id.name"/></div></div></div>
+        </div></t></t></t>
+    </template>
+
+    <template id="release_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+            <h2>Release Terms <span t-field="o.name"/></h2>
+            <div class="row mb-3"><div class="col-6"><b t-field="o.customer_id.name"/><br/><t t-if="o.customer_id.phone"><span t-field="o.customer_id.phone"/><br/></t><t t-if="o.customer_id.address"><span t-field="o.customer_id.address"/><br/></t><span t-field="o.customer_id.id_kind"/> ending <span t-field="o.customer_id.id_masked"/></div><div class="col-6 text-end">Lender: <b t-field="o.lender"/><br/>Pledge receipt: <span t-field="o.pledge_ref"/></div></div>
+            <p>We pay the lender <b t-field="o.release_amount"/> for you, in your presence. The gold is then weighed and tested in front of you, and we make you an offer.</p>
+            <ul><li>If you sell, we pay you the price less the amount paid to the lender.</li><li>If the price is lower than that amount, you pay us the difference.</li><li>If you don't sell, you pay us back the amount and a charge of&#160;<span t-out="'%g' % o.sudo().branch_id.release_charge"/>% before you take the gold.</li></ul>
+            <p>Only the person who pledged the gold can release it. The gold stays with us until the account is settled.</p>
+            <div class="row mt-5"><div class="col-6"><img t-if="o.signature" alt="Signature" t-att-src="image_data_uri(o.signature)" style="max-height: 60px;"/><div class="border-top pt-1">Customer</div></div><div class="col-6"><div style="height: 60px;" t-if="o.signature"/><div class="border-top pt-1">For <span t-field="o.company_id.name"/></div></div></div>
+        </div></t></t></t>
+    </template>
+
+    <template id="claim_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+            <h2>Claim File <span t-field="o.name"/></h2>
+            <div class="row mb-3"><div class="col-6"><b t-field="o.customer_id.name"/><br/><t t-if="o.customer_id.phone"><span t-field="o.customer_id.phone"/><br/></t><t t-if="o.customer_id.address"><span t-field="o.customer_id.address"/><br/></t><span t-field="o.customer_id.id_kind"/> ending <span t-field="o.customer_id.id_masked"/></div><div class="col-6 text-end">Reference: <b t-field="o.claim_ref"/><br/>Bought: <span t-field="o.date_bought"/><br/>ID checked on <span t-field="o.customer_id.kyc_date"/></div></div>
+            <table class="table table-sm"><thead><tr><th>Photo</th><th>Item</th><th class="text-end">Gross g</th><th class="text-end">Stones and Other g</th><th class="text-end">Net g</th><th class="text-end">Purity %</th><th class="text-end">Fine g</th><th class="text-end">Price</th></tr></thead>
+                <tbody><tr t-foreach="o.item_ids" t-as="i"><td><img t-if="i.image" alt="Item" t-att-src="image_data_uri(i.image)" style="max-height: 60px; max-width: 80px;"/></td><td><span t-field="i.name"/><br/><span t-field="i.kind_id"/><t t-if="i.pieces > 1">, <span t-field="i.pieces"/> pieces</t><t t-if="i.description"><br/><small t-field="i.description"/></t><t t-if="i.damage"><br/><small>Damage: <span t-field="i.damage"/></small></t><t t-if="i.huid"><br/><small>HUID <span t-field="i.huid"/></small></t></td>
+                    <td class="text-end" t-out="'%.3f' % i.gross"/><td class="text-end" t-out="'%.3f' % (i.stone + i.other_less)"/><td class="text-end" t-out="'%.3f' % i.net"/><td class="text-end" t-out="'%.2f' % i.purity"/><td class="text-end" t-out="'%.3f' % i.fine"/><td class="text-end"><span t-field="i.price"/></td></tr></tbody></table>
+            <h5>Where the Gold Went</h5><div t-field="o.path_html"/>
+            <h5>Steps</h5><table class="table table-sm"><thead><tr><th>Time</th><th>Item</th><th>What Happened</th><th>Branch</th><th>Person</th></tr></thead><tbody><tr t-foreach="o.item_ids.log_ids.sorted('id')" t-as="l"><td><span t-field="l.date"/></td><td><span t-field="l.item_id.name"/></td><td><span t-field="l.note"/></td><td><span t-field="l.branch_id"/></td><td><span t-field="l.user_id.name"/></td></tr></tbody></table>
+        </div></t></t></t>
+    </template>
+
+    <template id="loan_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+            <h2>Gold Loan Certificate <span t-field="o.name"/></h2>
+            <div class="row mb-3"><div class="col-6"><b t-field="o.customer_id.name"/><br/><t t-if="o.customer_id.phone"><span t-field="o.customer_id.phone"/><br/></t><t t-if="o.customer_id.address"><span t-field="o.customer_id.address"/><br/></t><span t-field="o.customer_id.id_kind"/> ending <span t-field="o.customer_id.id_masked"/></div><div class="col-6 text-end"><span t-field="o.branch_id.name"/><br/><t t-if="o.date">Given on <span t-field="o.date"/><br/>Due on <b t-field="o.due_date"/><br/></t>Checked by <span t-field="o.appraiser_id.name"/></div></div>
+            <table class="table table-sm"><thead><tr><th>Photo</th><th>Item</th><th class="text-end">Gross g</th><th class="text-end">Stones and Other g</th><th class="text-end">Net g</th><th class="text-end">Purity %</th><th class="text-end">Fine g</th><th class="text-end">Value</th></tr></thead>
+                <tbody><tr t-foreach="o.item_ids.filtered(lambda i: i.state != 'returned')" t-as="i"><td><img t-if="i.image" alt="Item" t-att-src="image_data_uri(i.image)" style="max-height: 60px; max-width: 80px;"/></td><td><span t-field="i.name"/><br/><span t-field="i.kind_id"/><t t-if="i.pieces > 1">, <span t-field="i.pieces"/> pieces</t><t t-if="i.description"><br/><small t-field="i.description"/></t><t t-if="i.damage"><br/><small>Damage: <span t-field="i.damage"/></small></t><t t-if="i.huid"><br/><small>HUID <span t-field="i.huid"/></small></t></td>
+                    <td class="text-end" t-out="'%.3f' % i.gross"/><td class="text-end" t-out="'%.3f' % (i.stone + i.other_less)"/><td class="text-end" t-out="'%.3f' % i.net"/><td class="text-end" t-out="'%.2f' % i.purity"/><td class="text-end" t-out="'%.3f' % i.fine"/><td class="text-end"><span t-field="i.metal_value"/></td></tr></tbody></table>
+            <table class="table table-sm ms-auto" style="width: 45%;"><tr><td>Value of the gold</td><td class="text-end"><span t-field="o.value"/></td></tr><tr><td><b>Loan</b></td><td class="text-end"><b t-field="o.amount"/></td></tr><tr><td>Interest per month</td><td class="text-end"><span t-out="'%g' % o.interest_rate"/>%</td></tr><tr><td>Payment</td><td class="text-end"><span t-field="o.scheme"/></td></tr></table>
+            <p>The value counts only the gold or silver, without stones and making charges. Interest is counted by day on the loan that is left. A payment covers interest first, then the loan. After full payment the items are given back, at the latest within <span t-out="o.sudo().branch_id.loan_return_days"/> working days. If the loan is not paid on the due date, the items can be auctioned after a notice of <span t-out="o.sudo().branch_id.notice_days"/> days. Money left after the debt and the costs belongs to the customer.</p>
+            <p>I declare that these items are mine and that they were weighed and tested in front of me. I agree that the lender may check them again while they are pledged.</p>
+            <div class="row mt-5"><div class="col-6"><img t-if="o.signature" alt="Signature" t-att-src="image_data_uri(o.signature)" style="max-height: 60px;"/><div class="border-top pt-1">Customer</div></div><div class="col-6"><div style="height: 60px;" t-if="o.signature"/><div class="border-top pt-1">For <span t-field="o.company_id.name"/></div></div></div>
+        </div></t></t></t>
+    </template>
+
+    <template id="lot_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+            <h2>Melting Sheet <span t-field="o.name"/></h2>
+            <p><span t-field="o.date"/>, <span t-field="o.branch_id.name"/><br/>Melted by <span t-field="o.melter_id.name"/>, seen by <span t-field="o.witness_id.name"/><t t-if="o.refiner"><br/>Refiner: <span t-field="o.refiner"/></t></p>
+            <table class="table table-sm"><thead><tr><th>Item</th><th>Kind</th><th>Deal</th><th class="text-end">Net g</th><th class="text-end">Purity %</th><th class="text-end">Fine g</th></tr></thead><tbody><tr t-foreach="o.item_ids" t-as="i"><td><span t-field="i.name"/></td><td><span t-field="i.kind_id"/></td><td><span t-field="i.deal_id"/></td><td class="text-end" t-out="'%.3f' % i.net"/><td class="text-end" t-out="'%.2f' % i.purity"/><td class="text-end" t-out="'%.3f' % i.fine"/></tr><tr t-foreach="o.in_bar_ids" t-as="b"><td><span t-field="b.name"/></td><td>Bar</td><td/><td class="text-end" t-out="'%.3f' % b.weight"/><td class="text-end" t-out="'%.2f' % b.purity"/><td class="text-end" t-out="'%.3f' % b.fine"/></tr></tbody></table>
+            <table class="table table-sm" style="width: 60%;"><thead><tr><th/><th class="text-end">Expected</th><th class="text-end">Found</th></tr></thead><tbody><tr><td>Weight g</td><td class="text-end" t-out="'%.3f' % o.net_in"/><td class="text-end" t-out="'%.3f' % o.weight_out"/></tr><tr><td>Purity %</td><td class="text-end" t-out="'%.2f' % o.purity_in"/><td class="text-end" t-out="'%.2f' % o.purity_out"/></tr><tr><td>Fine g</td><td class="text-end" t-out="'%.3f' % o.fine_in"/><td class="text-end" t-out="'%.3f' % o.fine_out"/></tr></tbody></table>
+            <p t-if="o.bar_ids">Bars: <t t-foreach="o.bar_ids" t-as="b"><b t-field="b.name"/> <span t-out="'%.3f' % b.weight"/> g<t t-if="not b_last">, </t></t></p>
+        </div></t></t></t>
+    </template>
+
+    <template id="packet_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.external_layout"><div class="page">
+            <h2>Sealed Packet <span t-field="o.name"/></h2>
+            <p>From <b t-field="o.branch_id.name"/> to <b t-field="o.to_id.name"/><br/>Seal <b t-field="o.seal"/>, weight <b t-out="'%.3f' % o.weight_out"/> g<br/>Packed by <span t-field="o.packed_id.name"/>, seen by <span t-field="o.witness_id.name"/><t t-if="o.carrier"><br/>Carried by <span t-field="o.carrier"/></t></p>
+            <table class="table table-sm"><thead><tr><th>Item</th><th>Kind</th><th class="text-end">Gross g</th></tr></thead><tbody><tr t-foreach="o.item_ids" t-as="i"><td><span t-field="i.name"/></td><td><span t-field="i.kind_id"/></td><td class="text-end" t-out="'%.3f' % i.gross"/></tr></tbody></table>
+        </div></t></t></t>
+    </template>
+
+    <template id="label_document">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="o"><t t-call="web.basic_layout"><div class="page">
+            <div class="border rounded p-2" style="width: 62mm; page-break-inside: avoid;"><b t-field="o.name"/> <span t-field="o.kind_id"/><br/><img alt="Barcode" t-att-src="o._barcode()" style="width: 54mm; height: 12mm;"/><br/><span t-out="'%.3f' % o.gross"/> g gross, <span t-out="'%.2f' % o.purity"/>%</div>
+        </div></t></t></t>
+    </template>
+</odoo>
