@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gold_customer_list" model="ir.ui.view">
+        <field name="name">gold.customer.list</field>
+        <field name="model">gold.customer</field>
+        <field name="arch" type="xml">
+<list decoration-danger="blocked"><field name="name"/><field name="phone"/><field name="id_kind" optional="show"/><field name="id_masked"/><field name="kyc_state" widget="badge" decoration-success="kyc_state == 'done'" decoration-warning="kyc_state == 'old'"/><field name="deal_count"/><field name="recent_fine" optional="hide"/><field name="branch_id" optional="show"/><field name="blocked" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_gold_customer_form" model="ir.ui.view">
+        <field name="name">gold.customer.form</field>
+        <field name="model">gold.customer</field>
+        <field name="arch" type="xml">
+<form>
+    <header><button name="action_kyc_done" type="object" string="ID Check Done" class="btn-primary" invisible="kyc_state == 'done' or blocked"/><button name="action_new_deal" type="object" string="New Deal" class="btn-primary" invisible="kyc_state != 'done' or blocked" groups="scidecs_gold.group_gold_appraiser"/><button name="action_block" type="object" string="Block" class="btn-secondary" invisible="blocked" groups="scidecs_gold.group_gold_manager"/><button name="action_unblock" type="object" string="Unblock" class="btn-secondary" invisible="not blocked" groups="scidecs_gold.group_gold_manager"/><field name="kyc_state" widget="statusbar" statusbar_visible="open,done"/></header>
+    <sheet><field name="company_id" invisible="1"/><field name="active" invisible="1"/><field name="blocked" invisible="1"/>
+    <div class="oe_button_box" name="button_box"><button name="action_deals" type="object" class="oe_stat_button"><field name="deal_count" widget="statinfo" string="Deals"/></button><button name="action_loans" type="object" class="oe_stat_button"><field name="loan_count" widget="statinfo" string="Loans"/></button></div>
+    <widget name="web_ribbon" title="Blocked" bg_color="text-bg-danger" invisible="not blocked"/>
+    <div class="alert alert-warning" role="alert" invisible="not twin_note"><field name="twin_note"/></div>
+    <field name="photo" class="oe_avatar" widget="image" options="{'size': [160, 160]}"/>
+    <div class="oe_title"><h1><field name="name" placeholder="Name as on the ID"/></h1></div>
+    <group><group><field name="phone" widget="phone"/><field name="email"/><field name="birthday"/><field name="address"/></group>
+        <group><field name="branch_id" options="{'no_create': True}"/><field name="recent_fine"/><field name="kyc_date"/><field name="kyc_user_id"/><field name="blocked_reason" groups="scidecs_gold.group_gold_manager"/></group></group>
+    <notebook>
+        <page string="Identity" name="identity"><group><group string="ID"><field name="id_kind"/><field name="id_number"/><field name="pan"/><field name="address_ok"/></group>
+            <group string="Family Check"><field name="family_name"/><field name="family_phone" widget="phone"/><field name="family_ok"/></group>
+            <group string="ID Front"><field name="id_front" nolabel="1" colspan="2" widget="image" options="{'size': [160, 110]}"/></group>
+            <group string="ID Back"><field name="id_back" nolabel="1" colspan="2" widget="image" options="{'size': [160, 110]}"/></group></group></page>
+        <page string="Bank" name="bank"><group><group><field name="bank_name"/><field name="bank_number"/><field name="bank_ifsc"/></group></group></page>
+        <page string="Notes" name="notes"><field name="note"/></page>
+    </notebook></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_gold_customer_search" model="ir.ui.view">
+        <field name="name">gold.customer.search</field>
+        <field name="model">gold.customer</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="phone"/><field name="id_masked"/><filter name="unchecked" string="Not Checked" domain="[('kyc_date', '=', False)]"/><filter name="blocked" string="Blocked" domain="[('blocked', '=', True)]"/><group><filter name="by_branch" string="Branch" context="{'group_by': 'branch_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_gold_customer" model="ir.actions.act_window">
+        <field name="name">Customers</field><field name="res_model">gold.customer</field><field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add your first customer</p><p>Take a photo, the ID and the family member's number. The app warns when the same phone, ID or bank account is already known.</p></field>
+    </record>
+    <record id="view_gold_lead_list" model="ir.ui.view">
+        <field name="name">gold.lead.list</field>
+        <field name="model">gold.lead</field>
+        <field name="arch" type="xml">
+<list><field name="name"/><field name="phone"/><field name="want"/><field name="grams"/><field name="visit_at"/><field name="next_call"/><field name="source_id" optional="show"/><field name="user_id" widget="many2one_avatar_user"/><field name="state" widget="badge"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_gold_lead_kanban" model="ir.ui.view">
+        <field name="name">gold.lead.kanban</field>
+        <field name="model">gold.lead</field>
+        <field name="arch" type="xml">
+<kanban default_group_by="state" records_draggable="0"><field name="state"/><templates><t t-name="card"><field name="name" class="fw-bold"/><field name="phone"/><div><field name="want"/><t t-if="record.grams.raw_value">, about <field name="grams"/> g</t></div><field name="visit_at" class="text-muted"/><footer class="mt-1"><field name="user_id" widget="many2one_avatar_user" class="ms-auto"/></footer></t></templates></kanban>
+        </field>
+    </record>
+    <record id="view_gold_lead_calendar" model="ir.ui.view">
+        <field name="name">gold.lead.calendar</field>
+        <field name="model">gold.lead</field>
+        <field name="arch" type="xml">
+<calendar date_start="visit_at" color="user_id" mode="week"><field name="name"/><field name="phone"/><field name="want"/><field name="user_id" filters="1"/></calendar>
+        </field>
+    </record>
+    <record id="view_gold_lead_form" model="ir.ui.view">
+        <field name="name">gold.lead.form</field>
+        <field name="model">gold.lead</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_arrived" type="object" string="Customer Is Here" class="btn-primary" invisible="state in ('won', 'lost')"/><button name="action_visit" type="object" string="Fix the Visit" class="btn-secondary" invisible="state != 'new'"/><button name="action_whatsapp" type="object" string="WhatsApp" class="btn-secondary" invisible="not whatsapp_url"/><button name="action_lost" type="object" string="Lost" class="btn-secondary" invisible="state in ('won', 'lost')"/><button name="action_reopen" type="object" string="Open Again" class="btn-secondary" invisible="state != 'lost'"/><field name="state" widget="statusbar" statusbar_visible="new,visit,won"/></header>
+    <sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="whatsapp_url" invisible="1"/><div class="oe_title"><h1><field name="name" placeholder="Name"/></h1></div>
+    <group><group string="Customer"><field name="phone" widget="phone"/><field name="source_id" options="{'no_create': True}"/><field name="referrer_id" options="{'no_create': True}"/><field name="customer_id" invisible="not customer_id"/><field name="deal_id" invisible="not deal_id"/></group>
+        <group string="Gold"><field name="want"/><field name="grams"/><field name="purity"/><field name="guide_price"/><field name="lender" invisible="want != 'release'"/><field name="lender_amount" invisible="want != 'release'"/></group>
+        <group string="Visit"><field name="branch_id" options="{'no_create': True}"/><field name="visit_at"/><field name="next_call"/><field name="home_visit"/><field name="address" invisible="not home_visit"/></group>
+        <group string="People"><field name="user_id"/><field name="second_user_id" invisible="not home_visit" options="{'no_create': True}"/><field name="lost_reason" invisible="state in ('won',)"/></group></group>
+    <p class="text-muted">The guide price is only for the phone. The offer is made after weighing and testing.</p><field name="note" placeholder="Notes"/></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_gold_lead_search" model="ir.ui.view">
+        <field name="name">gold.lead.search</field>
+        <field name="model">gold.lead</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="phone"/><filter name="open" string="Open" domain="[('state', 'in', ('new', 'visit'))]"/><filter name="mine" string="Mine" domain="[('user_id', '=', uid)]"/><filter name="home" string="Home Visits" domain="[('home_visit', '=', True)]"/><group><filter name="by_state" string="Stage" context="{'group_by': 'state'}"/><filter name="by_source" string="Source" context="{'group_by': 'source_id'}"/><filter name="by_user" string="Person" context="{'group_by': 'user_id'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_gold_lead" model="ir.actions.act_window">
+        <field name="name">Enquiries</field><field name="res_model">gold.lead</field><field name="view_mode">kanban,list,calendar,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Write down the first enquiry</p><p>Who called, how many grams, and when they will come.</p></field>
+    </record>
+</odoo>

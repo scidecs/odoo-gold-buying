@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_gold_branch_company" model="ir.rule">
+        <field name="name">gold.branch: own companies</field>
+        <field name="model_id" ref="model_gold_branch"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_rate_company" model="ir.rule">
+        <field name="name">gold.rate: own companies</field>
+        <field name="model_id" ref="model_gold_rate"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_band_company" model="ir.rule">
+        <field name="name">gold.band: own companies</field>
+        <field name="model_id" ref="model_gold_band"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_ltv_company" model="ir.rule">
+        <field name="name">gold.ltv: own companies</field>
+        <field name="model_id" ref="model_gold_ltv"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_customer_company" model="ir.rule">
+        <field name="name">gold.customer: own companies</field>
+        <field name="model_id" ref="model_gold_customer"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_lead_company" model="ir.rule">
+        <field name="name">gold.lead: own companies</field>
+        <field name="model_id" ref="model_gold_lead"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_deal_company" model="ir.rule">
+        <field name="name">gold.deal: own companies</field>
+        <field name="model_id" ref="model_gold_deal"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_item_company" model="ir.rule">
+        <field name="name">gold.item: own companies</field>
+        <field name="model_id" ref="model_gold_item"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_photo_company" model="ir.rule">
+        <field name="name">gold.photo: own companies</field>
+        <field name="model_id" ref="model_gold_photo"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_test_company" model="ir.rule">
+        <field name="name">gold.test: own companies</field>
+        <field name="model_id" ref="model_gold_test"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_log_company" model="ir.rule">
+        <field name="name">gold.log: own companies</field>
+        <field name="model_id" ref="model_gold_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_money_company" model="ir.rule">
+        <field name="name">gold.money: own companies</field>
+        <field name="model_id" ref="model_gold_money"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_transfer_company" model="ir.rule">
+        <field name="name">gold.transfer: own companies</field>
+        <field name="model_id" ref="model_gold_transfer"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_lot_company" model="ir.rule">
+        <field name="name">gold.lot: own companies</field>
+        <field name="model_id" ref="model_gold_lot"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_bar_company" model="ir.rule">
+        <field name="name">gold.bar: own companies</field>
+        <field name="model_id" ref="model_gold_bar"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_count_company" model="ir.rule">
+        <field name="name">gold.count: own companies</field>
+        <field name="model_id" ref="model_gold_count"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_sale_company" model="ir.rule">
+        <field name="name">gold.sale: own companies</field>
+        <field name="model_id" ref="model_gold_sale"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_sale_line_company" model="ir.rule">
+        <field name="name">gold.sale.line: own companies</field>
+        <field name="model_id" ref="model_gold_sale_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_loan_company" model="ir.rule">
+        <field name="name">gold.loan: own companies</field>
+        <field name="model_id" ref="model_gold_loan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_incentive_rule_company" model="ir.rule">
+        <field name="name">gold.incentive.rule: own companies</field>
+        <field name="model_id" ref="model_gold_incentive_rule"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_incentive_company" model="ir.rule">
+        <field name="name">gold.incentive: own companies</field>
+        <field name="model_id" ref="model_gold_incentive"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_incentive_own" model="ir.rule">
+        <field name="name">gold.incentive: own</field>
+        <field name="model_id" ref="model_gold_incentive"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_gold.group_gold_front'))]"/>
+    </record>
+    <record id="rule_gold_incentive_all" model="ir.rule">
+        <field name="name">gold.incentive: all</field>
+        <field name="model_id" ref="model_gold_incentive"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_gold.group_gold_manager'))]"/>
+    </record>
+    <record id="rule_gold_target_company" model="ir.rule">
+        <field name="name">gold.target: own companies</field>
+        <field name="model_id" ref="model_gold_target"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_target_own" model="ir.rule">
+        <field name="name">gold.target: own</field>
+        <field name="model_id" ref="model_gold_target"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_gold.group_gold_front'))]"/>
+    </record>
+    <record id="rule_gold_target_all" model="ir.rule">
+        <field name="name">gold.target: all</field>
+        <field name="model_id" ref="model_gold_target"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_gold.group_gold_manager'))]"/>
+    </record>
+    <record id="rule_gold_statement_company" model="ir.rule">
+        <field name="name">gold.statement: own companies</field>
+        <field name="model_id" ref="model_gold_statement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_gold_statement_own" model="ir.rule">
+        <field name="name">gold.statement: own</field>
+        <field name="model_id" ref="model_gold_statement"/>
+        <field name="domain_force">[('user_id', '=', user.id), ('state', '!=', 'draft')]</field>
+        <field name="groups" eval="[(4, ref('scidecs_gold.group_gold_front'))]"/>
+    </record>
+    <record id="rule_gold_statement_all" model="ir.rule">
+        <field name="name">gold.statement: all</field>
+        <field name="model_id" ref="model_gold_statement"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('scidecs_gold.group_gold_manager'))]"/>
+    </record>
+</odoo>

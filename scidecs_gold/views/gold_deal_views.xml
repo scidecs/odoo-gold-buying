@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gold_deal_list" model="ir.ui.view">
+        <field name="name">gold.deal.list</field>
+        <field name="model">gold.deal</field>
+        <field name="arch" type="xml">
+<list decoration-danger="claim" decoration-muted="state in ('lost', 'reversed')"><field name="name"/><field name="customer_id"/><field name="kind" optional="show"/><field name="appraiser_id" optional="show"/><field name="date_bought"/><field name="fine" sum="Fine"/><field name="purity" optional="show"/><field name="total" sum="Price"/><field name="due" optional="show"/><field name="settled_count" optional="show"/><field name="recovery" optional="hide"/><field name="profit" sum="Profit" optional="show" groups="scidecs_gold.group_gold_manager"/><field name="profit_open" optional="hide" groups="scidecs_gold.group_gold_manager"/><field name="state" widget="badge" decoration-success="state == 'bought'" decoration-info="state == 'offer'" decoration-warning="state == 'approval'"/><field name="claim" column_invisible="1"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_gold_deal_form" model="ir.ui.view">
+        <field name="name">gold.deal.form</field>
+        <field name="model">gold.deal</field>
+        <field name="arch" type="xml">
+<form><header>
+    <button name="action_pay_lender" type="object" string="Pay the Lender" class="btn-primary" invisible="kind != 'release' or released or state != 'draft'"/><button name="action_offer" type="object" string="Make the Offer" class="btn-primary" invisible="state != 'draft' or (kind == 'release' and not released)" groups="scidecs_gold.group_gold_appraiser"/><button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'approval'" groups="scidecs_gold.group_gold_manager"/><button name="action_buy" type="object" string="Buy" class="btn-primary" invisible="state != 'offer'" groups="scidecs_gold.group_gold_appraiser"/><button name="action_pay" type="object" string="Pay the Customer" class="btn-primary" invisible="state != 'bought' or due &lt;= 0"/><button name="action_pay" type="object" string="Receive Money" class="btn-primary" invisible="not ((state == 'bought' or release_charge) and due &lt; 0)"/>
+    <button name="action_price" type="object" string="Show the Price" class="btn-secondary" invisible="state != 'draft' or not item_ids" groups="scidecs_gold.group_gold_appraiser"/><button name="action_back" type="object" string="Change" class="btn-secondary" invisible="state not in ('approval', 'offer', 'lost')" groups="scidecs_gold.group_gold_appraiser"/><button name="action_release_charge" type="object" string="Not Selling After Release" class="btn-secondary" invisible="kind != 'release' or not released or state in ('bought', 'lost', 'reversed') or release_charge" groups="scidecs_gold.group_gold_appraiser"/><button name="action_lost" type="object" string="Not Sold" class="btn-secondary" invisible="state not in ('draft', 'approval', 'offer')" groups="scidecs_gold.group_gold_appraiser"/><button name="action_pay" type="object" string="Take Money Back" class="btn-secondary" invisible="state != 'bought' or due != 0 or paid &lt;= 0 or done" groups="scidecs_gold.group_gold_manager"/><button name="action_reverse" type="object" string="Reverse" class="btn-secondary" invisible="state != 'bought' or paid != 0" groups="scidecs_gold.group_gold_manager" confirm="The purchase is undone and the items go back to the customer. Go on?"/>
+    <field name="state" widget="statusbar" statusbar_visible="draft,offer,bought"/></header>
+    <sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><field name="released" invisible="1"/><field name="release_charge" invisible="1"/><field name="done" invisible="1"/><field name="claim" invisible="1"/><field name="twin_note" invisible="1"/>
+    <div class="alert alert-danger" role="alert" invisible="not claim">This gold is claimed: <field name="claim_ref" readonly="1" class="oe_inline"/>. Its items are on hold.</div>
+    <div class="alert alert-warning" role="alert" invisible="kyc_state == 'done' or state != 'draft'">The ID check of this customer is not finished.</div>
+    <div class="alert alert-warning" role="alert" invisible="not twin_note or state not in ('draft', 'approval')"><field name="twin_note"/></div>
+    <div class="alert alert-info" role="alert" invisible="not approve_note or state not in ('approval', 'offer')">Manager approval: <field name="approve_note"/></div>
+    <div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group><field name="customer_id" options="{'no_create': True}" readonly="state != 'draft'"/><field name="kyc_state" widget="badge" decoration-success="kyc_state == 'done'" decoration-warning="kyc_state != 'done'"/><field name="kind" readonly="state != 'draft'"/><field name="branch_id" options="{'no_create': True}" readonly="state != 'draft'"/><field name="appraiser_id" options="{'no_create': True}" readonly="state != 'draft'"/><field name="second_id" options="{'no_create': True}"/></group>
+        <group><field name="net"/><field name="purity"/><field name="fine"/><field name="total" class="fw-bold"/><field name="paid" invisible="not paid"/><field name="due" invisible="state != 'bought' and not release_charge"/><field name="offer_until" invisible="state != 'offer'"/><field name="real_margin" groups="scidecs_gold.group_gold_manager"/><field name="date_bought" invisible="not date_bought"/></group></group>
+    <notebook>
+        <page string="Items" name="items"><field name="item_ids" readonly="state != 'draft'" context="{'default_deal_id': id}"><list decoration-muted="state == 'returned'"><field name="name"/><field name="kind_id"/><field name="pieces" optional="hide"/><field name="gross" sum="Gross"/><field name="stone" optional="show"/><field name="net" sum="Net"/><field name="purity"/><field name="fine" sum="Fine"/><field name="test_gap" optional="hide"/><field name="margin" optional="show" groups="scidecs_gold.group_gold_manager"/><field name="price" sum="Price"/><field name="state"/><field name="currency_id" column_invisible="1"/></list></field><group class="mt-2"><group><field name="fee_percent" readonly="state != 'draft'"/><field name="adjust" readonly="state != 'draft'"/></group><group><field name="metal_value" groups="scidecs_gold.group_gold_manager"/><field name="base_total"/><field name="fee_amount" invisible="not fee_percent"/></group></group></page>
+        <page string="Ownership" name="ownership"><group><group><field name="owner" readonly="state != 'draft'"/><field name="owner_name" invisible="owner == 'self'"/><field name="consent" filename="consent_name" invisible="owner == 'self'"/><field name="consent_name" invisible="1"/><field name="proof"/><field name="proof_file" filename="proof_name" invisible="proof == 'none'"/><field name="proof_name" invisible="1"/></group>
+            <group><field name="declared"/><field name="signature" widget="signature"/></group></group></page>
+        <page string="Release" name="release" invisible="kind != 'release'"><group><group><field name="lender"/><field name="pledge_ref"/><field name="release_amount" readonly="released or state != 'draft'"/><field name="release_terms"/></group><group><field name="released"/><field name="release_charge" invisible="not release_charge"/></group></group>
+            <p class="text-muted">Go with the customer to the lender. If the gold is worth less than what you paid, the customer owes the difference. If they don't sell, they pay back the amount and the charge set on the branch.</p></page>
+        <page string="Payments" name="payments"><field name="money_ids" readonly="1"><list><field name="date"/><field name="name"/><field name="way"/><field name="amount"/><field name="journal_name"/><field name="reference"/><field name="user_id"/><field name="currency_id" column_invisible="1"/></list></field><field name="bill_id" groups="account.group_account_invoice"/></page>
+        <page string="Where the Gold Went" name="path" invisible="state != 'bought'"><field name="path_html"/><group groups="scidecs_gold.group_gold_manager"><group string="Claim or Police Request"><field name="claim_ref"/><field name="claim_note"/><div colspan="2"><button name="action_claim" type="object" string="Put on Hold" class="btn-secondary" invisible="claim"/><button name="action_claim_end" type="object" string="End the Hold" class="btn-secondary" invisible="not claim"/></div></group></group></page>
+        <page string="Result" name="result" invisible="state != 'bought'"><group><group><field name="settled_count"/><field name="recovery" invisible="not recovery"/></group><group groups="scidecs_gold.group_gold_manager"><field name="profit" class="fw-bold"/><field name="profit_open" invisible="done"/></group></group></page>
+        <page string="Notes" name="notes"><group><field name="lost_reason" invisible="state == 'bought'"/><field name="lead_id" invisible="not lead_id"/></group><field name="note" placeholder="Notes"/></page>
+    </notebook></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_gold_deal_pivot" model="ir.ui.view">
+        <field name="name">gold.deal.pivot</field>
+        <field name="model">gold.deal</field>
+        <field name="arch" type="xml">
+<pivot><field name="date_bought" interval="month" type="col"/><field name="branch_id" type="row"/><field name="fine" type="measure"/><field name="total" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_gold_deal_graph" model="ir.ui.view">
+        <field name="name">gold.deal.graph</field>
+        <field name="model">gold.deal</field>
+        <field name="arch" type="xml">
+<graph type="bar"><field name="date_bought" interval="month"/><field name="fine" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_gold_deal_search" model="ir.ui.view">
+        <field name="name">gold.deal.search</field>
+        <field name="model">gold.deal</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="customer_id"/><field name="appraiser_id"/><filter name="open" string="Not Finished" domain="[('state', 'in', ('draft', 'approval', 'offer'))]"/><filter name="approval" string="To Approve" domain="[('state', '=', 'approval')]"/><filter name="bought" string="Bought" domain="[('state', '=', 'bought')]"/><filter name="to_pay" string="To Pay" domain="[('due', '>', 0)]"/><filter name="claims" string="Claimed" domain="[('claim', '=', True)]"/><filter name="bought_on" string="Bought On" date="date_bought"/><group><filter name="by_branch" string="Branch" context="{'group_by': 'branch_id'}"/><filter name="by_appraiser" string="Appraiser" context="{'group_by': 'appraiser_id'}"/><filter name="by_state" string="State" context="{'group_by': 'state'}"/><filter name="by_month" string="Month" context="{'group_by': 'date_bought:month'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_gold_deal" model="ir.actions.act_window">
+        <field name="name">Deals</field><field name="res_model">gold.deal</field><field name="view_mode">list,form,pivot,graph</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Start the first deal</p><p>Choose the customer, add each item with a photo, weigh and test it, then make the offer.</p></field>
+    </record>
+</odoo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_gold_deal" model="ir.sequence">
+        <field name="name">Gold Deal</field><field name="code">gold.deal</field><field name="prefix">GD</field><field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_gold_item" model="ir.sequence">
+        <field name="name">Gold Item</field><field name="code">gold.item</field><field name="prefix">GI</field><field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_gold_transfer" model="ir.sequence">
+        <field name="name">Sealed Packet</field><field name="code">gold.transfer</field><field name="prefix">GT</field><field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_gold_lot" model="ir.sequence">
+        <field name="name">Melting Lot</field><field name="code">gold.lot</field><field name="prefix">ML</field><field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_gold_bar" model="ir.sequence">
+        <field name="name">Gold Bar</field><field name="code">gold.bar</field><field name="prefix">GBR</field><field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_gold_sale" model="ir.sequence">
+        <field name="name">Gold Sale</field><field name="code">gold.sale</field><field name="prefix">GS</field><field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_gold_loan" model="ir.sequence">
+        <field name="name">Gold Loan</field><field name="code">gold.loan</field><field name="prefix">GL</field><field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="kind_chain" model="gold.kind"><field name="name">Chain</field><field name="sequence">10</field><field name="bar" eval="False"/><field name="coin" eval="False"/></record>
+    <record id="kind_bangle" model="gold.kind"><field name="name">Bangle</field><field name="sequence">20</field><field name="bar" eval="False"/><field name="coin" eval="False"/></record>
+    <record id="kind_ring" model="gold.kind"><field name="name">Ring</field><field name="sequence">30</field><field name="bar" eval="False"/><field name="coin" eval="False"/></record>
+    <record id="kind_earrings" model="gold.kind"><field name="name">Earrings</field><field name="sequence">40</field><field name="bar" eval="False"/><field name="coin" eval="False"/></record>
+    <record id="kind_necklace" model="gold.kind"><field name="name">Necklace</field><field name="sequence">50</field><field name="bar" eval="False"/><field name="coin" eval="False"/></record>
+    <record id="kind_pendant" model="gold.kind"><field name="name">Pendant</field><field name="sequence">60</field><field name="bar" eval="False"/><field name="coin" eval="False"/></record>
+    <record id="kind_bracelet" model="gold.kind"><field name="name">Bracelet</field><field name="sequence">70</field><field name="bar" eval="False"/><field name="coin" eval="False"/></record>
+    <record id="kind_anklet" model="gold.kind"><field name="name">Anklet</field><field name="sequence">80</field><field name="bar" eval="False"/><field name="coin" eval="False"/></record>
+    <record id="kind_coin" model="gold.kind"><field name="name">Coin</field><field name="sequence">90</field><field name="bar" eval="False"/><field name="coin" eval="True"/></record>
+    <record id="kind_bar" model="gold.kind"><field name="name">Bar or Biscuit</field><field name="sequence">100</field><field name="bar" eval="True"/><field name="coin" eval="False"/></record>
+    <record id="kind_broken" model="gold.kind"><field name="name">Broken Pieces</field><field name="sequence">110</field><field name="bar" eval="False"/><field name="coin" eval="False"/></record>
+    <record id="kind_other" model="gold.kind"><field name="name">Other</field><field name="sequence">120</field><field name="bar" eval="False"/><field name="coin" eval="False"/></record>
+    <record id="source_walk_in" model="gold.source"><field name="name">Walk-in</field></record>
+    <record id="source_phone" model="gold.source"><field name="name">Phone Call</field></record>
+    <record id="source_whatsapp" model="gold.source"><field name="name">WhatsApp</field></record>
+    <record id="source_website" model="gold.source"><field name="name">Website</field></record>
+    <record id="source_search" model="gold.source"><field name="name">Search</field></record>
+    <record id="source_referral" model="gold.source"><field name="name">Referral</field></record>
+    <record id="source_board" model="gold.source"><field name="name">Board or Newspaper</field></record>
+    <function model="gold.branch" name="_set_up_companies"/>
+</odoo>
