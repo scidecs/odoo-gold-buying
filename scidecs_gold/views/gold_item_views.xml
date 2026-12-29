@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gold_item_list" model="ir.ui.view">
+        <field name="name">gold.item.list</field>
+        <field name="model">gold.item</field>
+        <field name="arch" type="xml">
+<list><field name="name"/><field name="kind_id"/><field name="pieces" optional="hide"/><field name="gross" sum="Gross"/><field name="stone" optional="show"/><field name="net" sum="Net"/><field name="purity"/><field name="fine" sum="Fine"/><field name="customer_id" optional="show"/><field name="price" sum="Price" optional="show"/><field name="hold_until" optional="show"/><field name="branch_id" optional="show"/><field name="claim" optional="hide"/><field name="state" widget="badge"/><field name="currency_id" column_invisible="1"/><field name="company_id" groups="base.group_multi_company" optional="hide"/></list>
+        </field>
+    </record>
+    <record id="view_gold_item_form" model="ir.ui.view">
+        <field name="name">gold.item.form</field>
+        <field name="model">gold.item</field>
+        <field name="arch" type="xml">
+<form><header><button name="action_give_back" type="object" string="Customer Keeps This" class="btn-secondary" invisible="state != 'draft' or not deal_id" groups="scidecs_gold.group_gold_appraiser"/><field name="state" widget="statusbar" statusbar_visible="draft,held,lot,melted"/></header>
+    <sheet><field name="company_id" invisible="1"/><field name="currency_id" invisible="1"/><div class="alert alert-danger" role="alert" invisible="not claim">On hold: someone claims this item. It can't be moved, melted or sold.</div>
+    <field name="image" class="oe_avatar" widget="image" options="{'size': [160, 160]}"/><div class="oe_title"><h1><field name="name"/></h1></div>
+    <group><group string="Item"><field name="kind_id" options="{'no_create': True}"/><field name="description"/><field name="metal"/><field name="pieces"/><field name="huid"/><field name="damage"/></group>
+        <group string="Weight (grams)"><field name="gross"/><field name="stone"/><field name="other_less"/><field name="net"/><field name="scale_image" widget="image" options="{'size': [90, 90]}"/></group>
+        <group string="Purity"><field name="purity"/><field name="test_gap"/><field name="doubt"/><field name="fine"/></group>
+        <group string="Price" invisible="not deal_id"><field name="rate"/><field name="margin" groups="scidecs_gold.group_gold_manager"/><field name="base_price"/><field name="price"/></group></group>
+    <notebook><page string="Tests" name="tests"><field name="test_ids"><list editable="bottom"><field name="method"/><field name="by" column_invisible="1"/><field name="purity"/><field name="final"/><field name="machine"/><field name="user_id" options="{'no_create': True}"/><field name="date"/><field name="certificate" filename="certificate_name"/><field name="certificate_name" column_invisible="1"/><field name="company_id" column_invisible="1"/></list></field></page>
+        <page string="More Photos" name="photos"><field name="photo_ids" mode="kanban"><kanban><templates><t t-name="card"><field name="image" widget="image" options="{'size': [160, 160]}"/><field name="name"/></t></templates></kanban><form><group><field name="name"/><field name="image" widget="image"/></group></form></field></page>
+        <page string="Where It Is" name="where"><group><group><field name="deal_id" readonly="1"/><field name="loan_id" readonly="1"/><field name="customer_id"/><field name="branch_id" readonly="1"/></group><group><field name="date_bought"/><field name="hold_until"/><field name="lot_id" readonly="1"/><field name="claim" invisible="1"/></group></group>
+            <field name="log_ids"><list><field name="date"/><field name="note"/><field name="branch_id"/><field name="weight"/><field name="user_id"/></list></field></page>
+        <page string="Result" name="result" invisible="not settled"><field name="settled" invisible="1"/><group><group string="Gold"><field name="fine"/><field name="got_fine"/><field name="recovery"/><field name="settled_date"/></group>
+            <group string="Money" groups="scidecs_gold.group_gold_manager"><field name="price"/><field name="sale_amount"/><field name="part_margin"/><field name="part_purity"/><field name="part_rate"/><field name="part_cost"/><field name="profit" class="fw-bold"/></group></group>
+            <p class="text-muted">The assay is of the whole bar. This item carries its share by fine weight, so its figure is a share and not a test of this piece. Items melted alone are exact.</p></page></notebook></sheet><chatter/></form>
+        </field>
+    </record>
+    <record id="view_gold_item_pivot" model="ir.ui.view">
+        <field name="name">gold.item.pivot</field>
+        <field name="model">gold.item</field>
+        <field name="arch" type="xml">
+<pivot><field name="appraiser_id" type="row"/><field name="fine" type="measure"/><field name="got_fine" type="measure"/><field name="recovery" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="view_gold_item_graph" model="ir.ui.view">
+        <field name="name">gold.item.graph</field>
+        <field name="model">gold.item</field>
+        <field name="arch" type="xml">
+<graph type="bar"><field name="appraiser_id"/><field name="recovery" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="view_gold_item_search" model="ir.ui.view">
+        <field name="name">gold.item.search</field>
+        <field name="model">gold.item</field>
+        <field name="arch" type="xml">
+<search><field name="name"/><field name="customer_id"/><field name="description"/><field name="huid"/><field name="lot_id"/><filter name="held" string="In the Safe" domain="[('state', '=', 'held')]"/><filter name="pledged" string="Pledged" domain="[('state', '=', 'pledged')]"/><filter name="claim" string="On Hold" domain="[('claim', '=', True)]"/><filter name="doubt" string="Melt Alone" domain="[('doubt', '=', True)]"/><filter name="settled" string="Result Known" domain="[('settled', '=', True)]"/><filter name="sold" string="Sold On" date="settled_date"/><group><filter name="by_branch" string="Branch" context="{'group_by': 'branch_id'}"/><filter name="by_kind" string="Kind" context="{'group_by': 'kind_id'}"/><filter name="by_appraiser" string="Appraiser" context="{'group_by': 'appraiser_id'}"/><filter name="by_machine" string="Machine" context="{'group_by': 'machine'}"/><filter name="by_lot" string="Lot" context="{'group_by': 'lot_id'}"/><filter name="by_state" string="State" context="{'group_by': 'state'}"/></group></search>
+        </field>
+    </record>
+    <record id="action_gold_item" model="ir.actions.act_window">
+        <field name="name">Items</field><field name="res_model">gold.item</field><field name="view_mode">list,form</field>
+        <field name="domain">[('state', '!=', 'draft')]</field>
+        <field name="context">{'create': False, 'search_default_held': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No items yet</p><p>Items are added on a deal or a loan. Here you see where each one is.</p></field>
+    </record>
+    <record id="action_gold_feedback" model="ir.actions.act_window">
+        <field name="name">Purity Feedback</field><field name="res_model">gold.item</field><field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('settled', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No result yet</p><p>When a bar is sold, its assay comes back to every item and appraiser.</p></field>
+    </record>
+    <record id="action_gold_profit" model="ir.actions.act_window">
+        <field name="name">Profit by Item</field><field name="res_model">gold.item</field><field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('settled', '=', True)]</field>
+        <field name="context">{'create': False, 'pivot_measures': ['price', 'part_margin', 'part_purity', 'part_rate', 'part_cost', 'profit'], 'pivot_row_groupby': ['deal_id'], 'graph_measure': 'profit', 'graph_groupbys': ['appraiser_id']}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No result yet</p><p>The profit of a deal is known when its gold is sold.</p></field>
+    </record>
+</odoo>
